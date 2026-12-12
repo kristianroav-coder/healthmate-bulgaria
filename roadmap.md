@@ -6,3 +6,8 @@
 - [x] New visit page: weight, height, pulse, BP, temp, complaints, diagnosis, final notes
 - [x] Documents use latest visit data
 - [x] Restyle like reference (usu-bg medicine screenshot)
+- [ ] Connect all modules to working desktop menus and collapsible navigation
+- [ ] Add appointments and emergency reception workspaces
+- [ ] Add operations, procedures, equipment, maintenance and staff assignments
+- [ ] Check navigation and record persistence in the browser
+- [ ] Apply required dependency security update and verify

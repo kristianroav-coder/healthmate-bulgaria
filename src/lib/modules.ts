@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type FieldType = "text" | "number" | "date" | "select" | "textarea" | "patient";
+export type FieldType = "text" | "number" | "date" | "time" | "select" | "textarea" | "patient";
 export type Field = { name: string; label: string; type?: FieldType; options?: string[]; required?: boolean };
 export type ModuleDef = {
   key: string; group: string; title: string; description: string;
@@ -21,10 +21,47 @@ const LAB_ST = ["Заявено", "В процес", "Готово", "Отказ
 
 export const GROUPS = [
   "Пациенти", "Клиники и отделения", "Параклиника и лаборатории", "Аптека и склад",
-  "НЗОК / НЗИС / НОИ", "Финанси и каса",
+  "НЗОК / НЗИС / НОИ", "Финанси и каса", "Операции и процедури", "Медицинска техника", "Управление на персонала",
 ];
 
 export const MODULES: ModuleDef[] = [
+  { key: "operations", group: "Операции и процедури", title: "Операционен дневник", description: "Планиране на операции и записване на извършената интервенция.", titleField: "operation",
+    statuses: ["Планирана", "В ход", "Извършена", "Отменена"],
+    fields: [P, { name: "operation", label: "Операция", required: true }, { name: "date", label: "Дата", type: "date" },
+      { name: "time", label: "Час", type: "time" }, { name: "room", label: "Операционна зала" }, { name: "surgeon", label: "Оператор" },
+      { name: "team", label: "Екип" }, { name: "anesthesia", label: "Анестезия" }, { name: "diagnosis", label: "Диагноза" },
+      { name: "protocol", label: "Оперативен протокол", type: "textarea" }, { name: "notes", label: "Следоперативни указания", type: "textarea" }] },
+  { key: "procedures", group: "Операции и процедури", title: "Медицински процедури", description: "Назначаване и проследяване на манипулации и процедури.", titleField: "procedure",
+    statuses: ["Назначена", "В изпълнение", "Изпълнена", "Отменена"],
+    fields: [P, { name: "procedure", label: "Процедура / манипулация", required: true }, { name: "date", label: "Дата", type: "date" },
+      { name: "time", label: "Час", type: "time" }, { name: "ward", label: "Отделение", type: "select", options: WARDS },
+      { name: "doctor", label: "Назначил лекар" }, { name: "performer", label: "Изпълнил" }, { name: "result", label: "Резултат и бележки", type: "textarea" }] },
+  { key: "equipment", group: "Медицинска техника", title: "Регистър на апаратурата", description: "Инвентар, местоположение и състояние на медицинската техника.", titleField: "equipment",
+    statuses: ["В експлоатация", "В сервиз", "Резервна", "Бракувана"],
+    fields: [{ name: "equipment", label: "Апарат / наименование", required: true }, { name: "inventory", label: "Инвентарен №" },
+      { name: "model", label: "Модел" }, { name: "serial", label: "Сериен №" }, { name: "ward", label: "Отделение", type: "select", options: WARDS },
+      { name: "responsible", label: "Отговорник" }, { name: "inspection", label: "Следваща проверка", type: "date" }, { name: "notes", label: "Бележки", type: "textarea" }] },
+  { key: "maintenance", group: "Медицинска техника", title: "Сервиз и профилактика", description: "Заявки за ремонт, технически проверки и сервизни протоколи.", titleField: "equipment",
+    statuses: ["Заявена", "В работа", "Приключена", "Отменена"],
+    fields: [{ name: "equipment", label: "Апарат / инвентарен №", required: true }, { name: "type", label: "Дейност", type: "select", options: ["Ремонт", "Профилактика", "Калибриране", "Техническа проверка"] },
+      { name: "date", label: "Дата", type: "date" }, { name: "provider", label: "Сервиз / изпълнител" }, { name: "issue", label: "Проблем / заявка", type: "textarea" },
+      { name: "result", label: "Сервизен протокол", type: "textarea" }, { name: "next", label: "Следваща профилактика", type: "date" }] },
+  { key: "staff-assignments", group: "Управление на персонала", title: "Длъжности и разпределение", description: "Работно разпределение по отделения. Не създава профил за вход и не съдържа заплати или лични досиета.", titleField: "employee",
+    statuses: ["Активно", "Временно", "Приключено"],
+    fields: [{ name: "employee", label: "Служител", required: true }, { name: "position", label: "Длъжност" },
+      { name: "ward", label: "Отделение", type: "select", options: WARDS }, { name: "qualification", label: "Специалност / квалификация" },
+      { name: "start", label: "От дата", type: "date" }, { name: "end", label: "До дата", type: "date" }, { name: "notes", label: "Работни задължения", type: "textarea" }] },
+  { key: "appointments", group: "Пациенти", title: "Часове и регистратура", description: "Записване на часове, пристигане и проследяване на прегледите.", titleField: "service",
+    statuses: ["Записан", "Пристигнал", "Приключен", "Отменен"],
+    fields: [P, { name: "service", label: "Преглед / услуга", required: true }, { name: "date", label: "Дата", type: "date" },
+      { name: "time", label: "Час", type: "time" }, { name: "doctor", label: "Лекар" }, { name: "office", label: "Кабинет" },
+      { name: "phone", label: "Телефон за връзка" }, { name: "notes", label: "Бележки", type: "textarea" }] },
+  { key: "emergency", group: "Клиники и отделения", title: "Спешен прием", description: "Регистър на спешните посещения с ръчно въведен приоритет и оказана помощ.", titleField: "complaints",
+    statuses: ["Приет", "В преглед", "Хоспитализиран", "Освободен"],
+    fields: [P, { name: "complaints", label: "Оплаквания", type: "textarea", required: true }, { name: "date", label: "Дата", type: "date" },
+      { name: "time", label: "Час на прием", type: "time" }, { name: "priority", label: "Приоритет (определен от лекар)", type: "select", options: ["Незабавен", "Спешен", "Неотложен"] },
+      { name: "doctor", label: "Приемащ лекар" }, { name: "pulse", label: "Пулс", type: "number" }, { name: "pressure", label: "Кръвно налягане" },
+      { name: "diagnosis", label: "Диагноза" }, { name: "care", label: "Оказана помощ", type: "textarea" }, { name: "conclusion", label: "Заключение", type: "textarea" }] },
   { key: "hospitalizations", group: "Пациенти", title: "Хоспитализации", description: "История на хоспитализациите и престоя.", titleField: "diagnosis",
     statuses: ["Активна", "Изписан", "Преведен", "Починал"],
     fields: [P, { name: "ward", label: "Отделение", type: "select", options: WARDS }, { name: "admitted", label: "Приет на", type: "date" },

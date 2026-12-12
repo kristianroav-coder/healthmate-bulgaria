@@ -298,3 +298,11 @@
 .grid-table tr.row-warning td { background-color: var(--row-warning); }
 .grid-table tr.row-danger td { background-color: var(--row-danger); }
 .grid-table tr.row-active td { background-color: var(--row-active); font-weight: 600; }
+
+/* Dense desktop workspace option, selected from the Window menu. */
+.hospital-compact .grid-table td { padding-block: 0.1rem; font-size: 0.75rem; }
+.hospital-compact .grid-table th { padding-block: 0.15rem; font-size: 0.75rem; }
+.hospital-shell details > summary { list-style: none; }
+.hospital-shell details > summary::marker { content: ""; }
+.hospital-shell details:not([open]) > summary { color: var(--muted-foreground); }
+.hospital-shell :is(button, a, summary):focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }

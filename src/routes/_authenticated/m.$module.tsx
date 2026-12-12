@@ -28,7 +28,7 @@ function ModulePage() {
   const { module } = Route.useParams();
   const def = getModule(module)!;
   const qc = useQueryClient();
-  const { data: rows = [] } = useQuery(moduleQuery(module));
+  const { data: rows = [], isPending, error: loadError } = useQuery(moduleQuery(module));
   const { data: patients = [] } = useQuery(patientsQuery);
   const { data: me } = useQuery(meQuery);
   const [q, setQ] = useState("");
@@ -90,12 +90,12 @@ function ModulePage() {
     <AppShell title={def.title} toolbar={toolbar}>
       <div className="flex h-full flex-col gap-2 p-2 lg:flex-row">
         <section className="flex min-h-0 min-w-0 flex-1 flex-col border border-border bg-card">
-          <div className="flex items-center gap-2 border-b border-border bg-secondary px-2 py-1">
-            <b className="text-sm">{def.group} › {def.title}</b>
-            <span className="text-xs text-muted-foreground">{def.description}</span>
+          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-secondary px-2 py-2">
+            <div className="min-w-0 flex-1"><h1 className="text-sm font-semibold">{def.title}</h1>
+            <p className="text-xs text-muted-foreground">{def.description}</p></div>
             <div className="ml-auto flex items-center gap-1">
               <Search className="size-4 text-muted-foreground" />
-              <input className="win-input w-48" placeholder="Търсене…" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className="win-input w-48" aria-label="Търсене на записи" placeholder="Търсене…" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-auto">
@@ -108,7 +108,9 @@ function ModulePage() {
                     <td>{r.status}</td>
                   </tr>
                 ))}
-                {!filtered.length && <tr><td colSpan={cols.length + 1} className="p-4 text-center text-muted-foreground">Няма записи. Добавете първия от формата.</td></tr>}
+                {isPending && <tr><td colSpan={cols.length + 1} className="p-4 text-center text-muted-foreground">Зареждане на записите…</td></tr>}
+                {loadError && <tr><td colSpan={cols.length + 1} className="p-4 text-center text-destructive"><span role="alert">Записите не могат да се заредят. Натиснете „Обнови“.</span></td></tr>}
+                {!isPending && !loadError && !filtered.length && <tr><td colSpan={cols.length + 1} className="p-4 text-center text-muted-foreground">{q ? "Няма записи за това търсене." : "Няма записи. Добавете първия от формата."}</td></tr>}
               </tbody>
             </table>
           </div>
