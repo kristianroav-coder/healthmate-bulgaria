@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -22,8 +22,9 @@ export type Database = {
           reason: string
           record_id: string
           revision: number
-          snapshot: Json
+          snapshot: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by: string
@@ -31,7 +32,7 @@ export type Database = {
           reason?: string
           record_id: string
           revision: number
-          snapshot: Json
+          snapshot: NonNullable<Json>
         }
         Update: {
           changed_at?: string
@@ -40,7 +41,7 @@ export type Database = {
           reason?: string
           record_id?: string
           revision?: number
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -55,7 +56,7 @@ export type Database = {
       clinical_records: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           finalized_at: string | null
           id: string
           kind: string
@@ -67,9 +68,10 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           finalized_at?: string | null
           id?: string
           kind: string
@@ -83,7 +85,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           finalized_at?: string | null
           id?: string
           kind?: string
@@ -116,7 +118,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           module: string
           patient_id: string | null
@@ -124,10 +126,11 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           module: string
           patient_id?: string | null
@@ -138,7 +141,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           module?: string
           patient_id?: string | null
@@ -181,6 +184,7 @@ export type Database = {
           school_name: string | null
           sex: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           allergies?: string
@@ -239,6 +243,7 @@ export type Database = {
           id: string
           position: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string
@@ -274,6 +279,7 @@ export type Database = {
           vaccinations: string
           weight_kg: number | null
         }
+        ComputedFields: never
         Insert: {
           allergies?: string
           conclusion?: string
@@ -326,6 +332,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -358,6 +365,7 @@ export type Database = {
           visit_date: string
           weight_kg: number
         }
+        ComputedFields: never
         Insert: {
           blood_pressure?: string
           complaints?: string
