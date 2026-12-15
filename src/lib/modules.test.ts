@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import { buildModuleDocument, DOCTOR_DIRECTORY, getModule, GROUPS, MODULES, type ModuleRecord } from "./modules";
 
 const referral = getModule("referrals")!;
@@ -10,25 +11,25 @@ const row: ModuleRecord = {
 
 describe("регистратура и направления", () => {
   it("регистратурата е първата група, а направленията са първият модул", () => {
-    expect(GROUPS[0]).toBe("Регистратура");
-    expect(MODULES[0]?.key).toBe("referrals");
+    assert.equal(GROUPS[0], "Регистратура");
+    assert.equal(MODULES[0]?.key, "referrals");
   });
 
   it("направлението изисква пациент, лекар и клиничен въпрос", () => {
-    expect(referral.fields.find((f) => f.name === "patient")?.required).toBe(true);
-    expect(referral.fields.find((f) => f.name === "doctor")?.required).toBe(true);
-    expect(referral.fields.find((f) => f.name === "reason")?.required).toBe(true);
+    assert.equal(referral.fields.find((f) => f.name === "patient")?.required, true);
+    assert.equal(referral.fields.find((f) => f.name === "doctor")?.required, true);
+    assert.equal(referral.fields.find((f) => f.name === "reason")?.required, true);
   });
 
   it("справочникът има поне 30 лекари със специалности", () => {
-    expect(DOCTOR_DIRECTORY.length).toBeGreaterThanOrEqual(30);
-    expect(new Set(DOCTOR_DIRECTORY.map((d) => d.specialty)).size).toBeGreaterThanOrEqual(20);
+    assert.ok(DOCTOR_DIRECTORY.length >= 30);
+    assert.ok(new Set(DOCTOR_DIRECTORY.map((d) => d.specialty)).size >= 20);
   });
 
   it("Word документът съдържа избрания лекар и причината", () => {
     const doc = buildModuleDocument(referral, row);
-    expect(doc.kind).toBe("referral");
-    expect(doc.signedBy).toBe("д-р Николай Петров");
-    expect(doc.sections.flatMap((s) => s.fields ?? []).some((f) => f.value.includes("Контрол на артериалното налягане"))).toBe(true);
+    assert.equal(doc.kind, "referral");
+    assert.equal(doc.signedBy, "д-р Николай Петров");
+    assert.ok(doc.sections.flatMap((s) => s.fields ?? []).some((f) => f.value.includes("Контрол на артериалното налягане")));
   });
 });
