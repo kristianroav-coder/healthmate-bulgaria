@@ -12,10 +12,10 @@ import { buildDocument, type DocumentKind } from "@/lib/documents";
 export const Route = createFileRoute("/_authenticated/registry")({
   head: () => ({
     meta: [
-      { title: "Пациентски регистър · МБАЛ Балчик" },
-      { name: "description", content: "Търсене на пациенти по ЕГН и име, досиета, прегледи и документи." },
-      { property: "og:title", content: "Пациентски регистър · МБАЛ Балчик" },
-      { property: "og:description", content: "Търсене по ЕГН и име, досиета и документи в Word." },
+      { title: "Регистратура · МБАЛ Балчик" },
+      { name: "description", content: "Регистратура: пациенти по ЕГН и име, направления, прегледи и документи." },
+      { property: "og:title", content: "Регистратура · МБАЛ Балчик" },
+      { property: "og:description", content: "Регистратура, направления към специалисти, досиета и документи в Word." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -38,13 +38,18 @@ function Registry() {
 
   return (
     <AppShell
-      title="регистър"
+      title="регистратура"
       toolbar={
-        selected && (
-          <Link to="/patients/$id/visit" params={{ id: selected.dbId! }} className="tool-btn gap-1 px-2 text-xs">
-            <ClipboardPlus className="size-4 text-success" /> Нов преглед
+        <>
+          <Link to="/m/$module" params={{ module: "referrals" }} className="tool-btn gap-1 px-2 text-xs">
+            <ClipboardPlus className="size-4 text-primary" /> Направления
           </Link>
-        )
+          {selected && (
+            <Link to="/patients/$id/visit" params={{ id: selected.dbId! }} className="tool-btn gap-1 px-2 text-xs">
+              <ClipboardPlus className="size-4 text-success" /> Нов преглед
+            </Link>
+          )}
+        </>
       }
     >
       <div className="flex h-full flex-col">

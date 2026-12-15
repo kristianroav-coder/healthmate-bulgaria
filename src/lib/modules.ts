@@ -1,16 +1,61 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Patient } from "@/lib/patients";
+import type { HospitalDocument } from "@/lib/documents";
 
 export type FieldType = "text" | "number" | "date" | "time" | "select" | "textarea" | "patient";
 export type Field = { name: string; label: string; type?: FieldType; options?: string[]; required?: boolean };
 export type ModuleDef = {
   key: string; group: string; title: string; description: string;
-  fields: Field[]; statuses: string[]; titleField: string; export?: "xml";
+  fields: Field[]; statuses: string[]; titleField: string; export?: "xml"; word?: boolean;
 };
+
+export const DOCTOR_DIRECTORY = [
+  { name: "д-р Александър Николов", specialty: "Вътрешни болести", room: "Кабинет 101" },
+  { name: "д-р Елена Георгиева", specialty: "Вътрешни болести", room: "Кабинет 102" },
+  { name: "д-р Николай Петров", specialty: "Кардиология", room: "Кабинет 201" },
+  { name: "д-р Веселина Тодорова", specialty: "Кардиология", room: "Кабинет 202" },
+  { name: "д-р Иван Георгиев", specialty: "Хирургия", room: "Кабинет 301" },
+  { name: "д-р Стефан Колев", specialty: "Ортопедия и травматология", room: "Кабинет 302" },
+  { name: "д-р Мария Стоянова", specialty: "Педиатрия", room: "Кабинет 401" },
+  { name: "д-р Радка Илиева", specialty: "Педиатрия", room: "Кабинет 402" },
+  { name: "д-р Петър Ангелов", specialty: "Неврология", room: "Кабинет 501" },
+  { name: "д-р Емилия Василева", specialty: "Неврология", room: "Кабинет 502" },
+  { name: "д-р Христо Маринов", specialty: "Акушерство и гинекология", room: "Кабинет 601" },
+  { name: "д-р Десислава Павлова", specialty: "Акушерство и гинекология", room: "Кабинет 602" },
+  { name: "д-р Калоян Димитров", specialty: "Ендокринология", room: "Кабинет 103" },
+  { name: "д-р Теодора Костова", specialty: "Гастроентерология", room: "Кабинет 104" },
+  { name: "д-р Борис Радев", specialty: "Пулмология", room: "Кабинет 105" },
+  { name: "д-р Йоана Станева", specialty: "Нефрология", room: "Кабинет 106" },
+  { name: "д-р Пламен Илиев", specialty: "Урология", room: "Кабинет 303" },
+  { name: "д-р Силвия Атанасова", specialty: "Дерматология", room: "Кабинет 107" },
+  { name: "д-р Огнян Василев", specialty: "Очни болести", room: "Кабинет 108" },
+  { name: "д-р Магдалена Кирилова", specialty: "УНГ болести", room: "Кабинет 109" },
+  { name: "д-р Васил Добрев", specialty: "Психиатрия", room: "Кабинет 110" },
+  { name: "д-р Румяна Захариева", specialty: "Физикална и рехабилитационна медицина", room: "Кабинет 111" },
+  { name: "д-р Ангел Панайотов", specialty: "Анестезиология и интензивно лечение", room: "ОАИЛ" },
+  { name: "д-р Кристина Митева", specialty: "Анестезиология и интензивно лечение", room: "ОАИЛ" },
+  { name: "д-р Тодор Русев", specialty: "Образна диагностика", room: "Рентген 1" },
+  { name: "д-р Аделина Йорданова", specialty: "Образна диагностика", room: "Ехография" },
+  { name: "д-р Кирил Стоянов", specialty: "Клинична лаборатория", room: "Лаборатория" },
+  { name: "д-р Надежда Влахова", specialty: "Микробиология", room: "Микробиология" },
+  { name: "д-р Симеон Марков", specialty: "Патоанатомия", room: "Патоанатомия" },
+  { name: "д-р Габриела Пенчева", specialty: "Инфекциозни болести", room: "Кабинет 112" },
+  { name: "д-р Любомир Цветков", specialty: "Ревматология", room: "Кабинет 113" },
+  { name: "д-р Виктория Борисова", specialty: "Хематология", room: "Кабинет 114" },
+  { name: "д-р Здравко Ангелов", specialty: "Медицинска онкология", room: "Кабинет 115" },
+  { name: "д-р Петя Желязкова", specialty: "Алергология", room: "Кабинет 116" },
+  { name: "д-р Емил Станчев", specialty: "Спешна медицина", room: "Спешен прием" },
+  { name: "д-р Снежана Димова", specialty: "Обща медицина", room: "Кабинет 117" },
+] as const;
+
+export const SPECIALTIES = [...new Set(DOCTOR_DIRECTORY.map((d) => d.specialty))];
+export const DOCTOR_NAMES = DOCTOR_DIRECTORY.map((d) => d.name);
 
 const LABS = ["Клинична лаборатория", "Микробиология", "Патоанатомия", "Образна диагностика (PACS)"];
 const WARDS = ["Вътрешно отделение", "Хирургия", "Педиатрия", "АГ отделение", "Неврология", "ОАИЛ", "Спешно отделение"];
 const P: Field = { name: "patient", label: "Пациент", type: "patient" };
+const PR: Field = { ...P, required: true };
 const labFields = (lab: string): Field[] => [
   P, { name: "test", label: "Изследване", required: true }, { name: "lab", label: "Звено", type: "select", options: [lab] },
   { name: "ward", label: "Заявено от", type: "select", options: WARDS }, { name: "date", label: "Дата", type: "date" },
@@ -20,11 +65,28 @@ const labFields = (lab: string): Field[] => [
 const LAB_ST = ["Заявено", "В процес", "Готово", "Отказано"];
 
 export const GROUPS = [
-  "Пациенти", "Клиники и отделения", "Параклиника и лаборатории", "Аптека и склад",
+  "Регистратура", "Пациенти", "Клиники и отделения", "Параклиника и лаборатории", "Аптека и склад",
   "НЗОК / НЗИС / НОИ", "Финанси и каса", "Операции и процедури", "Медицинска техника", "Управление на персонала",
 ];
 
 export const MODULES: ModuleDef[] = [
+  { key: "referrals", group: "Регистратура", title: "Направления към лекари", description: "Издаване и изпращане на направления към избран специалист. Лекарят и статусът се виждат в работния регистър.", titleField: "number", word: true,
+    statuses: ["Изпратено", "Прието от лекар", "Приключено", "Отказано"],
+    fields: [PR, { name: "number", label: "Номер на направление", required: true }, { name: "date", label: "Дата", type: "date", required: true },
+      { name: "specialty", label: "Специалност", type: "select", options: SPECIALTIES, required: true },
+      { name: "doctor", label: "Изпрати до лекар", type: "select", options: DOCTOR_NAMES, required: true },
+      { name: "diagnosis", label: "Диагноза", required: true }, { name: "icd", label: "МКБ-10" },
+      { name: "reason", label: "Причина и клиничен въпрос", type: "textarea", required: true }, { name: "notes", label: "Бележки към лекаря", type: "textarea" }] },
+  { key: "patient-documents", group: "Регистратура", title: "Документи на пациенти", description: "Медицински документи с преглед, печат и изтегляне във формат Word.", titleField: "number", word: true,
+    statuses: ["Чернова", "Издаден", "Архивиран", "Анулиран"],
+    fields: [PR, { name: "type", label: "Вид документ", type: "select", options: ["Амбулаторен лист", "Направление", "Епикриза", "Медицинско удостоверение", "Консултативен лист", "Протокол"], required: true },
+      { name: "number", label: "Номер", required: true }, { name: "date", label: "Дата", type: "date", required: true },
+      { name: "department", label: "Отделение" }, { name: "doctor", label: "Лекар", type: "select", options: DOCTOR_NAMES },
+      { name: "content", label: "Медицинско съдържание", type: "textarea", required: true }, { name: "recommendations", label: "Препоръки", type: "textarea" }] },
+  { key: "doctors", group: "Регистратура", title: "Лекари и специалности", description: "Справочник на лекарите за избор при часове и направления. Примерните имена не създават профили за вход.", titleField: "name",
+    statuses: ["Активен", "В отпуск", "Неактивен"],
+    fields: [{ name: "name", label: "Име на лекар", required: true }, { name: "specialty", label: "Специалност", type: "select", options: SPECIALTIES, required: true },
+      { name: "room", label: "Кабинет" }, { name: "phone", label: "Вътрешен телефон" }, { name: "schedule", label: "Приемно време" }] },
   { key: "operations", group: "Операции и процедури", title: "Операционен дневник", description: "Планиране на операции и записване на извършената интервенция.", titleField: "operation",
     statuses: ["Планирана", "В ход", "Извършена", "Отменена"],
     fields: [P, { name: "operation", label: "Операция", required: true }, { name: "date", label: "Дата", type: "date" },
@@ -51,10 +113,10 @@ export const MODULES: ModuleDef[] = [
     fields: [{ name: "employee", label: "Служител", required: true }, { name: "position", label: "Длъжност" },
       { name: "ward", label: "Отделение", type: "select", options: WARDS }, { name: "qualification", label: "Специалност / квалификация" },
       { name: "start", label: "От дата", type: "date" }, { name: "end", label: "До дата", type: "date" }, { name: "notes", label: "Работни задължения", type: "textarea" }] },
-  { key: "appointments", group: "Пациенти", title: "Часове и регистратура", description: "Записване на часове, пристигане и проследяване на прегледите.", titleField: "service",
+  { key: "appointments", group: "Регистратура", title: "Часове и регистратура", description: "Записване на часове, пристигане и проследяване на прегледите.", titleField: "service",
     statuses: ["Записан", "Пристигнал", "Приключен", "Отменен"],
     fields: [P, { name: "service", label: "Преглед / услуга", required: true }, { name: "date", label: "Дата", type: "date" },
-      { name: "time", label: "Час", type: "time" }, { name: "doctor", label: "Лекар" }, { name: "office", label: "Кабинет" },
+      { name: "time", label: "Час", type: "time" }, { name: "doctor", label: "Лекар", type: "select", options: DOCTOR_NAMES }, { name: "office", label: "Кабинет" },
       { name: "phone", label: "Телефон за връзка" }, { name: "notes", label: "Бележки", type: "textarea" }] },
   { key: "emergency", group: "Клиники и отделения", title: "Спешен прием", description: "Регистър на спешните посещения с ръчно въведен приоритет и оказана помощ.", titleField: "complaints",
     statuses: ["Приет", "В преглед", "Хоспитализиран", "Освободен"],
@@ -201,6 +263,30 @@ export function toCsv(def: ModuleDef, rows: ModuleRecord[], patientName: (id: st
   const head = [...def.fields.map((f) => f.label), "Статус"].map(q).join(";");
   const body = rows.map((r) => [...def.fields.map((f) => (f.type === "patient" ? patientName(r.patient_id) : r.data[f.name] ?? "")), r.status].map(q).join(";"));
   return "\uFEFF" + [head, ...body].join("\n");
+}
+
+export function buildModuleDocument(def: ModuleDef, row: ModuleRecord, patient?: Patient): HospitalDocument {
+  const isReferral = def.key === "referrals";
+  const fields = def.fields.filter((f) => f.type !== "patient" && row.data[f.name]).map((f) => ({ label: f.label, value: row.data[f.name] ?? "" }));
+  return {
+    kind: isReferral ? "referral" : "summary",
+    title: isReferral ? "НАПРАВЛЕНИЕ ЗА СПЕЦИАЛИЗИРАН ПРЕГЛЕД" : (row.data["type"] || "МЕДИЦИНСКИ ДОКУМЕНТ").toLocaleUpperCase("bg"),
+    subtitle: isReferral ? `${row.data["specialty"] ?? ""} · ${row.data["doctor"] ?? ""}` : "МБАЛ – Балчик · Регистратура",
+    number: row.data["number"] || row.title,
+    date: row.data["date"] || row.created_at.slice(0, 10),
+    sections: [
+      ...(patient ? [{ heading: "Данни за пациента", fields: [
+        { label: "Име, презиме, фамилия", value: patient.fullName }, { label: "ЕГН", value: patient.egn },
+        { label: "Дата на раждане", value: `${patient.birthDate} (${patient.age} г.)` }, { label: "Телефон", value: patient.phone },
+        { label: "Адрес", value: `${patient.city}, ${patient.address}` }, { label: "Алергии", value: patient.allergies },
+      ] }] : []),
+      { heading: isReferral ? "Насочване и клинични данни" : "Съдържание на документа", fields },
+      { heading: "Статус", body: [row.status] },
+    ],
+    footerNote: "Вътрешен документ на МБАЛ – Балчик. Не удостоверява изпращане или регистрация в НЗИС.",
+    signedBy: row.data["doctor"] || "Регистратура",
+    fileName: `${isReferral ? "Направление" : row.data["type"] || "Документ"} - ${patient?.fullName ?? row.title}.docx`,
+  };
 }
 
 export function download(name: string, content: string, type: string) {

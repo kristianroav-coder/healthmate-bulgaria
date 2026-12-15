@@ -51,9 +51,9 @@ function ModulesPage() {
           {GROUPS.map((g) => (
             <fieldset key={g} className="win-fieldset bg-card">
               <legend className="px-1 text-sm font-semibold">{g}</legend>
-              {g === "Пациенти" && <>
-                <Link to="/registry" className="tree-item">Пациентско досие (регистър)</Link>
-                <Link to="/patients/new" className="tree-item">Ново досие</Link>
+              {g === "Регистратура" && <>
+                <Link to="/registry" className="tree-item">Регистратура и пациентско досие</Link>
+                <Link to="/patients/new" className="tree-item">Ново пациентско досие</Link>
               </>}
               {MODULES.filter((m) => m.group === g).map((m) => (
                 <Link key={m.key} to="/m/$module" params={{ module: m.key }} className="tree-item justify-between border-b border-border py-2" title={m.description}>

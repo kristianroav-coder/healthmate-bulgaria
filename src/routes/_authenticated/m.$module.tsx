@@ -2,10 +2,11 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Download, FileCode2, Plus, Save, Search, Trash2 } from "lucide-react";
+import { Download, FileCode2, FileText, Plus, Save, Search, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/hospital/AppShell";
+import { WordViewer } from "@/components/hospital/WordViewer";
 import { patientsQuery, meQuery } from "@/lib/db";
-import { getModule, moduleQuery, saveRecord, deleteRecord, toCsv, toXml, download, type ModuleRecord } from "@/lib/modules";
+import { getModule, moduleQuery, saveRecord, deleteRecord, toCsv, toXml, download, buildModuleDocument, DOCTOR_DIRECTORY, type ModuleRecord } from "@/lib/modules";
 
 export const Route = createFileRoute("/_authenticated/m/$module")({
   beforeLoad: ({ params }) => { if (!getModule(params.module)) throw notFound(); },
@@ -37,9 +38,10 @@ function ModulePage() {
   const [status, setStatus] = useState(def.statuses[0]!);
   const [patientId, setPatientId] = useState<string>("");
   const [busy, setBusy] = useState(false);
+  const [showWord, setShowWord] = useState(false);
   const [lastKey, setLastKey] = useState(module);
 
-  if (lastKey !== module) { setLastKey(module); setEditing(null); setForm({}); setStatus(def.statuses[0]!); setPatientId(""); }
+  if (lastKey !== module) { setLastKey(module); setEditing(null); setForm({}); setStatus(def.statuses[0]!); setPatientId(""); setShowWord(false); }
 
   const pName = (id: string | null) => patients.find((p) => p.dbId === id)?.fullName ?? "";
   const cols = def.fields.slice(0, 5);
@@ -49,12 +51,19 @@ function ModulePage() {
     return rows.filter((r) => [r.status, pName(r.patient_id), ...Object.values(r.data)].join(" ").toLowerCase().includes(s));
   }, [rows, q, patients]);
 
-  function startNew() { setEditing(null); setForm({}); setStatus(def.statuses[0]!); setPatientId(""); }
-  function edit(r: ModuleRecord) { setEditing(r); setForm(r.data); setStatus(r.status); setPatientId(r.patient_id ?? ""); }
+  function startNew() {
+    setEditing(null);
+    setForm(def.key === "referrals" || def.key === "patient-documents"
+      ? { number: `${def.key === "referrals" ? "НАП" : "ДОК"}-${Date.now().toString().slice(-8)}`, date: new Date().toISOString().slice(0, 10) }
+      : {});
+    setStatus(def.statuses[0]!); setPatientId(""); setShowWord(false);
+  }
+  function edit(r: ModuleRecord) { setEditing(r); setForm(r.data); setStatus(r.status); setPatientId(r.patient_id ?? ""); setShowWord(false); }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const miss = def.fields.find((f) => f.required && !form[f.name]?.trim());
+    if (def.fields.some((f) => f.type === "patient" && f.required) && !patientId) { toast.error("Изберете пациент."); return; }
+    const miss = def.fields.find((f) => f.type !== "patient" && f.required && !form[f.name]?.trim());
     if (miss) { toast.error(`Попълнете „${miss.label}“.`); return; }
     setBusy(true);
     try {
@@ -78,6 +87,7 @@ function ModulePage() {
     <>
       <button className="tool-btn" title="Нов запис" onClick={startNew}><Plus className="size-4" /></button>
       <button className="tool-btn" title="Експорт CSV" onClick={() => download(`${def.key}.csv`, toCsv(def, filtered, pName), "text/csv")}><Download className="size-4" /></button>
+      {def.word && <button className="tool-btn gap-1 px-2 text-xs" disabled={!editing} title={editing ? "Преглед, печат и Word" : "Първо изберете запис от таблицата"} onClick={() => setShowWord(true)}><FileText className="size-4" /> Word</button>}
       {def.export === "xml" && (
         <button className="tool-btn gap-1 px-2 text-xs" title="XML отчет" onClick={() => download(`${def.key}-${new Date().toISOString().slice(0, 10)}.xml`, toXml(def, filtered, pName), "application/xml")}>
           <FileCode2 className="size-4" /> XML

@@ -11,3 +11,7 @@
 - [ ] Add operations, procedures, equipment, maintenance and staff assignments
 - [ ] Check navigation and record persistence in the browser
 - [ ] Apply required dependency security update and verify
+- [ ] Make Registratura the first workspace and add referrals addressed to doctors
+- [ ] Add 200 generated patients with valid EGNs, visits and medical documents
+- [ ] Add a doctor directory covering hospital specialties and Word output for referrals/documents
+- [ ] Verify the referral workflow and new patient records end to end

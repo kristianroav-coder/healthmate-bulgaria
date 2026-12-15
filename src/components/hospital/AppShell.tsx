@@ -61,7 +61,10 @@ export function AppShell({ title, toolbar, children }: { title: string; toolbar?
         <Menubar className="h-auto flex-wrap gap-0 rounded-none border-x-0 border-t-0 bg-card p-0.5 shadow-none">
           <MenubarMenu><MenubarTrigger>Програма</MenubarTrigger><MenubarContent>
             <MenubarItem asChild><Link to="/modules">Модули и справки</Link></MenubarItem>
-            <MenubarItem asChild><Link to="/registry">Регистър на пациентите</Link></MenubarItem>
+            <MenubarItem asChild><Link to="/registry">Регистратура и пациенти</Link></MenubarItem>
+            <MenubarItem asChild><Link to="/m/$module" params={{ module: "referrals" }}>Направления към лекари</Link></MenubarItem>
+            <MenubarItem asChild><Link to="/m/$module" params={{ module: "doctors" }}>Лекари и специалности</Link></MenubarItem>
+            <MenubarItem asChild><Link to="/m/$module" params={{ module: "patient-documents" }}>Документи на пациенти</Link></MenubarItem>
             <MenubarItem asChild><Link to="/patients/new">Нов пациент</Link></MenubarItem>
             <MenubarItem asChild><Link to="/doctor" search={{ tab: "dashboard", patient: "" }}>Лекарски кабинет</Link></MenubarItem>
             <MenubarItem asChild><Link to="/school-notes">Ученически бележки</Link></MenubarItem>
@@ -76,6 +79,7 @@ export function AppShell({ title, toolbar, children }: { title: string; toolbar?
           <MenubarMenu><MenubarTrigger>Команди</MenubarTrigger><MenubarContent>
             <MenubarItem onSelect={() => { void qc.invalidateQueries(); }}>Обнови данните</MenubarItem>
             <MenubarItem asChild><Link to="/patients/new">Създай пациентско досие</Link></MenubarItem>
+            <MenubarItem asChild><Link to="/m/$module" params={{ module: "referrals" }}>Издай направление към лекар</Link></MenubarItem>
             <MenubarItem asChild><Link to="/m/$module" params={{ module: "appointments" }}>Запиши час за преглед</Link></MenubarItem>
             <MenubarItem asChild><Link to="/m/$module" params={{ module: "lab" }}>Заяви лабораторно изследване</Link></MenubarItem>
             <MenubarItem asChild><Link to="/modules">Отвори справките</Link></MenubarItem>
@@ -108,7 +112,7 @@ export function AppShell({ title, toolbar, children }: { title: string; toolbar?
             <nav className="min-h-0 flex-1 overflow-y-auto p-1 text-sm">
               <TreeLink to="/modules" icon={LayoutGrid}>Модули и справки</TreeLink>
               {!finder && <div className="mb-2 border-b border-border pb-2">
-                <TreeLink to="/registry" icon={Users}>регистър</TreeLink>
+                <TreeLink to="/registry" icon={Users}>регистратура</TreeLink>
                 <TreeLink to="/patients/new" icon={FilePlus2}>нов пациент</TreeLink>
                 <TreeLink to="/school-notes" icon={GraduationCap}>ученически бележки</TreeLink>
                 <TreeLink to="/doctor" icon={Stethoscope}>лекарски кабинет</TreeLink>

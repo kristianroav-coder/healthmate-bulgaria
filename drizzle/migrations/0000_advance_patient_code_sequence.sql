@@ -1,0 +1,1 @@
+SELECT setval('public.patient_code_seq', 324, true);
