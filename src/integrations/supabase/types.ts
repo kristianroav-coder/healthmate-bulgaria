@@ -262,6 +262,8 @@ export type Database = {
       }
       school_notes: {
         Row: {
+          absence_from: string | null
+          absence_to: string | null
           allergies: string
           conclusion: string
           created_at: string
@@ -272,6 +274,7 @@ export type Database = {
           height_cm: number | null
           id: string
           note_date: string
+          note_type: string
           patient_id: string
           pe_group: string
           school_location: string
@@ -281,6 +284,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          absence_from?: string | null
+          absence_to?: string | null
           allergies?: string
           conclusion?: string
           created_at?: string
@@ -291,6 +296,7 @@ export type Database = {
           height_cm?: number | null
           id?: string
           note_date?: string
+          note_type?: string
           patient_id: string
           pe_group?: string
           school_location?: string
@@ -299,6 +305,8 @@ export type Database = {
           weight_kg?: number | null
         }
         Update: {
+          absence_from?: string | null
+          absence_to?: string | null
           allergies?: string
           conclusion?: string
           created_at?: string
@@ -309,6 +317,7 @@ export type Database = {
           height_cm?: number | null
           id?: string
           note_date?: string
+          note_type?: string
           patient_id?: string
           pe_group?: string
           school_location?: string

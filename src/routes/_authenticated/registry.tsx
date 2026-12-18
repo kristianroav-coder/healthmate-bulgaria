@@ -44,6 +44,9 @@ function Registry() {
           <Link to="/m/$module" params={{ module: "referrals" }} className="tool-btn gap-1 px-2 text-xs">
             <ClipboardPlus className="size-4 text-primary" /> Направления
           </Link>
+          <Link to="/school-notes" className="tool-btn gap-1 px-2 text-xs">
+            <GraduationCap className="size-4 text-primary" /> Ученически бележки
+          </Link>
           {selected && (
             <Link to="/patients/$id/visit" params={{ id: selected.dbId! }} className="tool-btn gap-1 px-2 text-xs">
               <ClipboardPlus className="size-4 text-success" /> Нов преглед

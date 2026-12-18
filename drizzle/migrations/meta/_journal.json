@@ -8,6 +8,13 @@
       "when": 1797346391632,
       "tag": "0000_advance_patient_code_sequence",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797611077814,
+      "tag": "0001_school_absence_notes",
+      "breakpoints": true
     }
   ]
 }

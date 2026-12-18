@@ -6,7 +6,7 @@ import { Download, FileCode2, FileText, Plus, Save, Search, Trash2 } from "lucid
 import { AppShell } from "@/components/hospital/AppShell";
 import { WordViewer } from "@/components/hospital/WordViewer";
 import { patientsQuery, meQuery } from "@/lib/db";
-import { getModule, moduleQuery, saveRecord, deleteRecord, toCsv, toXml, download, buildModuleDocument, DOCTOR_DIRECTORY, type ModuleRecord } from "@/lib/modules";
+import { getModule, moduleQuery, saveRecord, deleteRecord, toCsv, toXml, download, buildModuleDocument, type ModuleRecord } from "@/lib/modules";
 
 export const Route = createFileRoute("/_authenticated/m/$module")({
   beforeLoad: ({ params }) => { if (!getModule(params.module)) throw notFound(); },
@@ -67,10 +67,10 @@ function ModulePage() {
     if (miss) { toast.error(`Попълнете „${miss.label}“.`); return; }
     setBusy(true);
     try {
-      await saveRecord(def, editing?.id ?? null, status, patientId || null, form);
+      const saved = await saveRecord(def, editing?.id ?? null, status, patientId || null, form);
       toast.success("Записано.");
       await qc.invalidateQueries({ queryKey: ["module"] });
-      startNew();
+      if (def.word) edit(saved); else startNew();
     } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   }
 
@@ -164,6 +164,10 @@ function ModulePage() {
           </div>
         </form>
       </div>
+      {showWord && editing && def.word && <WordViewer
+        doc={buildModuleDocument(def, editing, patients.find((p) => p.dbId === editing.patient_id))}
+        onClose={() => setShowWord(false)}
+      />}
     </AppShell>
   );
 }

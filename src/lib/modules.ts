@@ -233,13 +233,15 @@ export const allModulesQuery = queryOptions({
 export async function saveRecord(def: ModuleDef, id: string | null, status: string, patientId: string | null, data: Record<string, string>) {
   const title = data[def.titleField] || def.title;
   if (id) {
-    const { error } = await db.from("module_records").update({ status, patient_id: patientId, data, title }).eq("id", id);
+    const { data: saved, error } = await db.from("module_records").update({ status, patient_id: patientId, data, title }).eq("id", id).select("*").single();
     if (error) throw error;
+    return saved as ModuleRecord;
   } else {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) throw new Error("Не сте влезли в системата.");
-    const { error } = await db.from("module_records").insert({ module: def.key, status, patient_id: patientId, data, title, created_by: u.user.id });
+    const { data: saved, error } = await db.from("module_records").insert({ module: def.key, status, patient_id: patientId, data, title, created_by: u.user.id }).select("*").single();
     if (error) throw error;
+    return saved as ModuleRecord;
   }
 }
 
