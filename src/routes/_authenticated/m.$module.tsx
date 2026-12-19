@@ -67,7 +67,9 @@ function ModulePage() {
     if (miss) { toast.error(`Попълнете „${miss.label}“.`); return; }
     setBusy(true);
     try {
-      const saved = await saveRecord(def, editing?.id ?? null, status, patientId || null, form);
+      if (def.word && !me?.full_name) throw new Error("Изчакайте профилът да се зареди.");
+      const data = def.word ? { ...form, issuer_name: form["issuer_name"] || me!.full_name, issuer_position: form["issuer_position"] || me!.position } : form;
+      const saved = await saveRecord(def, editing?.id ?? null, status, patientId || null, data);
       toast.success("Записано.");
       await qc.invalidateQueries({ queryKey: ["module"] });
       if (def.word) edit(saved); else startNew();
@@ -131,23 +133,24 @@ function ModulePage() {
 
         <form onSubmit={submit} className="win-fieldset w-full shrink-0 space-y-2 overflow-auto bg-card lg:w-80">
           <legend className="px-1 text-sm font-semibold">{editing ? "Редакция" : "Нов запис"}</legend>
+          {def.word && <p className="text-xs" role="status">Издава: <strong>{form["issuer_name"] || me?.full_name || "Зареждане…"}</strong> · {form["issuer_position"] || me?.position}</p>}
           {def.fields.map((f) => (
             <label key={f.name} className="block">
               <span className="win-label">{f.label}{f.required && " *"}</span>
               {f.type === "patient" ? (
-                <select className="win-input w-full" value={patientId} onChange={(e) => setPatientId(e.target.value)}>
+                <select aria-label={f.label} className="win-input w-full" value={patientId} onChange={(e) => setPatientId(e.target.value)}>
                   <option value="">— няма —</option>
                   {patients.map((p) => <option key={p.dbId} value={p.dbId}>{p.fullName} ({p.egn})</option>)}
                 </select>
               ) : f.type === "select" ? (
-                <select className="win-input w-full" value={form[f.name] ?? ""} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}>
+                <select aria-label={f.label} className="win-input w-full" value={form[f.name] ?? ""} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}>
                   <option value="">—</option>
                   {f.options!.map((o) => <option key={o}>{o}</option>)}
                 </select>
               ) : f.type === "textarea" ? (
-                <textarea className="win-input min-h-20 w-full" value={form[f.name] ?? ""} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
+                <textarea aria-label={f.label} className="win-input min-h-20 w-full" value={form[f.name] ?? ""} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
               ) : (
-                <input className="win-input w-full" type={f.type ?? "text"} step="any" value={form[f.name] ?? ""} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
+                <input aria-label={f.label} className="win-input w-full" type={f.type ?? "text"} step="any" value={form[f.name] ?? ""} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
               )}
             </label>
           ))}

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/patients/$id/visit")({
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(patientsQuery),
   component: VisitPage,
-  errorComponent: ({ error }) => <div className="p-6 text-destructive">Грешка: {error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-6 text-destructive">Грешка: {error instanceof Error ? error.message : "Неуспешно зареждане."}</div>,
 });
 
 const DEPARTMENTS = [

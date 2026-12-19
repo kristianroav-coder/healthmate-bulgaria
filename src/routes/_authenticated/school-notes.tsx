@@ -66,7 +66,7 @@ function SchoolNotes() {
         </div>
         {sel ? (
           <div className="space-y-3">
-            <NoteForm key={sel.dbId} p={sel} doctorDefault={me?.full_name ?? ""} userId={me?.id ?? null} onDone={setDoc} />
+            <NoteForm key={`${sel.dbId}-${me?.id ?? "loading"}`} p={sel} doctorDefault={me?.full_name ?? ""} userId={me?.id ?? null} onDone={setDoc} />
             <NoteHistory p={sel} onOpen={setDoc} />
           </div>
         ) : (
@@ -114,7 +114,7 @@ function NoteForm({ p, doctorDefault, userId, onDone }: { p: Patient; doctorDefa
     if ([weight, height].some((n) => n !== null && (!Number.isFinite(n) || n <= 0))) { toast.error("Теглото и ръстът трябва да са положителни числа."); return; }
     setBusy(true);
     try {
-      const row = { ...f, weight_kg: weight, height_cm: height,
+      const row = { ...f, doctor: doctorDefault, weight_kg: weight, height_cm: height,
         absence_from: f.note_type === "absence" ? f.absence_from : null,
         absence_to: f.note_type === "absence" ? f.absence_to : null };
       const { data, error } = await supabase.from("school_notes")
@@ -177,7 +177,7 @@ function NoteForm({ p, doctorDefault, userId, onDone }: { p: Patient; doctorDefa
         <label className="win-label sm:col-span-2">Алергии<textarea rows={3} value={f.allergies} onChange={set("allergies")} className="win-input" placeholder="Не съобщава" /></label>
         <label className="win-label sm:col-span-4">Имунизации<input value={f.vaccinations} onChange={set("vaccinations")} className="win-input" /></label>
         <label className="win-label sm:col-span-4">Заключение<textarea rows={3} value={f.conclusion} onChange={set("conclusion")} className="win-input" /></label>
-        <label className="win-label sm:col-span-2">Лекар<input required value={f.doctor} onChange={set("doctor")} className="win-input" /></label>
+        <label className="win-label sm:col-span-2">Издаващ лекар<input readOnly required value={doctorDefault} className="win-input" /></label>
       </fieldset>
     </form>
   );

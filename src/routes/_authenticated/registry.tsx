@@ -5,7 +5,7 @@ import { ClipboardPlus, GraduationCap, Search, X } from "lucide-react";
 import { AppShell } from "@/components/hospital/AppShell";
 import { PatientDetail } from "@/components/hospital/PatientDetail";
 import { WordViewer } from "@/components/hospital/WordViewer";
-import { patientsQuery } from "@/lib/db";
+import { patientsQuery, meQuery } from "@/lib/db";
 import { formatDateBg, searchPatients } from "@/lib/patients";
 import { buildDocument, type DocumentKind } from "@/lib/documents";
 
@@ -22,18 +22,19 @@ export const Route = createFileRoute("/_authenticated/registry")({
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(patientsQuery),
   component: Registry,
-  errorComponent: ({ error }) => <div className="p-6 text-destructive">Грешка: {error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-6 text-destructive">Грешка: {error instanceof Error ? error.message : "Неуспешно зареждане."}</div>,
 });
 
 function Registry() {
   const { data: patients } = useSuspenseQuery(patientsQuery);
+  const { data: me } = useSuspenseQuery(meQuery);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(patients[0]?.id ?? "");
   const [docKind, setDocKind] = useState<DocumentKind | null>(null);
 
   const results = useMemo(() => searchPatients(query, patients), [query, patients]);
   const selected = patients.find((p) => p.id === selectedId) ?? results[0] ?? patients[0];
-  const doc = docKind && selected ? buildDocument(selected, docKind) : null;
+  const doc = docKind && selected ? buildDocument(selected, docKind, me?.full_name) : null;
   const now = Date.now();
 
   return (

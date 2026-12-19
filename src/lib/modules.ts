@@ -286,7 +286,7 @@ export function buildModuleDocument(def: ModuleDef, row: ModuleRecord, patient?:
       { heading: "Статус", body: [row.status] },
     ],
     footerNote: "Вътрешен документ на МБАЛ – Балчик. Не удостоверява изпращане или регистрация в НЗИС.",
-    signedBy: row.data["doctor"] || "Регистратура",
+    signedBy: row.data["issuer_name"] || row.data["doctor"] || "Регистратура",
     fileName: `${isReferral ? "Направление" : row.data["type"] || "Документ"} - ${patient?.fullName ?? row.title}.docx`,
   };
 }

@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { buildModuleDocument, DOCTOR_DIRECTORY, getModule, GROUPS, MODULES, type ModuleRecord } from "./modules";
+import { buildDocument } from "./documents";
+import { PATIENTS } from "./patients";
 
 const referral = getModule("referrals")!;
 const row: ModuleRecord = {
@@ -31,5 +33,22 @@ describe("регистратура и направления", () => {
     assert.equal(doc.kind, "referral");
     assert.equal(doc.signedBy, "д-р Николай Петров");
     assert.ok(doc.sections.flatMap((s) => s.fields ?? []).some((f) => f.value.includes("Контрол на артериалното налягане")));
+  });
+
+  it("Кристиан издава направлението, а избраният специалист остава получател", () => {
+    const doc = buildModuleDocument(referral, { ...row, data: { ...row.data, issuer_name: "Кристиан Димитров" } });
+    assert.equal(doc.signedBy, "Кристиан Димитров");
+    assert.ok(doc.subtitle.includes("д-р Николай Петров"));
+  });
+
+  it("при повторно отваряне се запазва записаният издател", () => {
+    const stored = JSON.parse(JSON.stringify({ ...row, data: { ...row.data, issuer_name: "Кристиан Димитров" } })) as ModuleRecord;
+    assert.equal(buildModuleDocument(referral, stored).signedBy, "Кристиан Димитров");
+  });
+
+  it("документът от регистратурата използва издателя вместо лекаря от стария преглед", () => {
+    const patient = PATIENTS[0]!;
+    assert.equal(buildDocument(patient, "ambulatory", "Кристиан Димитров").signedBy, "Кристиан Димитров");
+    assert.equal(buildDocument(patient, "ambulatory").signedBy, patient.lastVisit.doctor);
   });
 });

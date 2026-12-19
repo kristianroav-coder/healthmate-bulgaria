@@ -15,3 +15,5 @@
 - [ ] Add 200 generated patients with valid EGNs, visits and medical documents
 - [ ] Add a doctor directory covering hospital specialties and Word output for referrals/documents
 - [ ] Verify the referral workflow and new patient records end to end
+
+- [ ] Use the signed-in issuer name on new documents and school notes; preserve referral recipient and historical issuers

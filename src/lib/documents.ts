@@ -89,13 +89,13 @@ function studentFields(patient: Patient): DocField[] {
   ];
 }
 
-export function buildDocument(patient: Patient, kind: DocumentKind): HospitalDocument {
+export function buildDocument(patient: Patient, kind: DocumentKind, issuer?: string): HospitalDocument {
   const v = patient.lastVisit;
   const base = {
     kind,
     number: docNumber(patient, kind),
     date: formatDateBg(TODAY_ISO),
-    signedBy: v.doctor,
+    signedBy: issuer || v.doctor,
     footerNote:
       "Документът е издаден от информационната система на лечебното заведение и е валиден с подпис и печат.",
     fileName: `${DOCUMENT_LABELS[kind]} - ${patient.fullName} (${patient.egn}).docx`,
