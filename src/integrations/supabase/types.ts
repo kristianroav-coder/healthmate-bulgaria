@@ -335,6 +335,31 @@ export type Database = {
           },
         ]
       }
+      schools: {
+        Row: {
+          institution_type: string
+          mon_id: string
+          name: string
+          region: string
+          town: string
+        }
+        ComputedFields: never
+        Insert: {
+          institution_type?: string
+          mon_id: string
+          name: string
+          region?: string
+          town?: string
+        }
+        Update: {
+          institution_type?: string
+          mon_id?: string
+          name?: string
+          region?: string
+          town?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

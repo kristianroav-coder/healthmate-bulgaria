@@ -15,6 +15,13 @@
       "when": 1797611077814,
       "tag": "0001_school_absence_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797866513689,
+      "tag": "0002_school_directory",
+      "breakpoints": true
     }
   ]
 }
