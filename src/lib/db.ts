@@ -4,7 +4,7 @@ import { calcAge, type Patient, type Sex, type Visit } from "./patients";
 
 type VisitRow = {
   visit_date: string; department: string; doctor: string; diagnosis: string; icd: string;
-  weight_kg: number; height_cm: number; blood_pressure: string; pulse: number; temperature: number;
+  weight_kg: number | null; height_cm: number | null; blood_pressure: string; pulse: number | null; temperature: number | null;
   notes: string; complaints: string; final_notes: string; created_at: string;
 };
 
@@ -12,7 +12,7 @@ function toVisit(v: VisitRow): Visit {
   return {
     date: v.visit_date, department: v.department, doctor: v.doctor, diagnosis: v.diagnosis, icd: v.icd,
     weightKg: Number(v.weight_kg), heightCm: Number(v.height_cm), bloodPressure: v.blood_pressure,
-    pulse: v.pulse, temperature: Number(v.temperature), notes: v.notes, complaints: v.complaints,
+    pulse: v.pulse ?? 0, temperature: Number(v.temperature), notes: v.notes, complaints: v.complaints,
     finalNotes: v.final_notes,
   };
 }

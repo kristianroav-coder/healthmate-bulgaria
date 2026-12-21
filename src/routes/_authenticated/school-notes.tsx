@@ -10,7 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { meQuery, patientsQuery } from "@/lib/db";
 import type { HospitalDocument } from "@/lib/documents";
 import type { Patient } from "@/lib/patients";
-import { absenceDays, isSchoolPupil, buildSchoolNote, PE_GROUPS, SCHOOL_LIST, SCHOOL_NOTE_TYPES, type SchoolNoteType } from "@/lib/school-notes";
+import { schoolsQuery, SCHOOL_PAGE_SIZE, SCHOOL_SOURCE } from "@/lib/schools";
+import { absenceDays, isSchoolPupil, buildSchoolNote, schoolNoteDefaults, SCHOOL_NOTE_TYPES, type SchoolNoteType } from "@/lib/school-notes";
 
 export const Route = createFileRoute("/_authenticated/school-notes")({
   head: () => ({
@@ -46,7 +47,7 @@ function SchoolNotes() {
   return (
     <AppShell title="ученически бележки">
       <Toaster position="top-center" />
-      <div className="grid gap-3 p-3 lg:grid-cols-[360px_1fr]">
+      <div className="grid gap-2 p-2 lg:grid-cols-[300px_minmax(0,1fr)]">
         <div className="panel flex min-h-0 flex-col">
           <div className="flex items-center gap-2 border-b border-border p-2">
             <Search className="size-4 text-muted-foreground" />
@@ -70,7 +71,7 @@ function SchoolNotes() {
             <NoteHistory p={sel} onOpen={setDoc} />
           </div>
         ) : (
-          <div className="panel p-6 text-sm text-muted-foreground">Изберете ученик от списъка вляво.</div>
+          <div className="panel p-4 text-sm text-muted-foreground">Изберете ученик от списъка вляво. Данните от досието ще се попълнят автоматично.</div>
         )}
       </div>
       {doc && <WordViewer doc={doc} onClose={() => setDoc(null)} />}
@@ -80,36 +81,18 @@ function SchoolNotes() {
 
 function NoteForm({ p, doctorDefault, userId, onDone }: { p: Patient; doctorDefault: string; userId: string | null; onDone: (d: HospitalDocument) => void }) {
   const qc = useQueryClient();
-  const v = p.visits[0];
-  const knownIdx = SCHOOL_LIST.findIndex((s) => s.name === p.schoolName);
-  const [f, setF] = useState({
-    note_type: "preventive" as SchoolNoteType,
-    absence_from: "", absence_to: "",
-    note_date: new Date().toISOString().slice(0, 10),
-    school_name: p.schoolName ?? "", school_location: p.schoolLocation ?? "", grade: p.grade ?? "",
-    weight_kg: v?.weightKg ? String(v.weightKg) : "", height_cm: v?.heightCm ? String(v.heightCm) : "",
-    diseases: "", allergies: p.allergies === "Не съобщава" ? "" : p.allergies, vaccinations: "Съгласно имунизационния календар",
-    pe_group: PE_GROUPS[0]!, conclusion: "Ученикът е клинично здрав и може да посещава учебни занятия, включително по физическо възпитание.",
-    doctor: doctorDefault,
-  });
+  const [f, setF] = useState(() => schoolNoteDefaults(p, doctorDefault, new Date().toISOString().slice(0, 10)));
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const num = (s: string) => (s.trim() ? Number(s.replace(",", ".")) : null);
   const days = absenceDays(f.absence_from, f.absence_to);
-
-  function pickSchool(e: React.ChangeEvent<HTMLSelectElement>) {
-    const s = SCHOOL_LIST[Number(e.target.value)];
-    if (s) setF({ ...f, school_name: s.name, school_location: s.location });
-  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!userId || !p.dbId) { toast.error("Изчакайте профилът да се зареди."); return; }
     if (!isSchoolPupil(p.age)) { toast.error("Изберете ученик под 18 години."); return; }
     if (!f.doctor.trim()) { toast.error("Въведете лекар"); return; }
-    if (!f.school_name.trim()) { toast.error("Въведете училище"); return; }
     if (f.note_type === "absence" && !days) { toast.error("Въведете валиден период на отсъствие."); return; }
-    if (f.note_type === "absence" && !f.diseases.trim()) { toast.error("Въведете заболяване или причина за отсъствието."); return; }
     const weight = num(f.weight_kg), height = num(f.height_cm);
     if ([weight, height].some((n) => n !== null && (!Number.isFinite(n) || n <= 0))) { toast.error("Теглото и ръстът трябва да са положителни числа."); return; }
     setBusy(true);
@@ -142,7 +125,7 @@ function NoteForm({ p, doctorDefault, userId, onDone }: { p: Patient; doctorDefa
       <fieldset className="win-fieldset grid gap-3 sm:grid-cols-3">
         <legend>Вид на бележката</legend>
         <label className="win-label sm:col-span-3">Вид бележка
-          <select className="win-input" value={f.note_type} onChange={(e) => setF({ ...f, note_type: e.target.value as SchoolNoteType, conclusion: "" })}>
+          <select className="win-input" value={f.note_type} onChange={(e) => setF({ ...f, note_type: e.target.value as SchoolNoteType })}>
             {Object.entries(SCHOOL_NOTE_TYPES).map(([key, title]) => <option key={key} value={key}>{title}</option>)}
           </select>
         </label>
@@ -151,17 +134,12 @@ function NoteForm({ p, doctorDefault, userId, onDone }: { p: Patient; doctorDefa
           <label className="win-label">Отсъствие до (включително)<input required type="date" min={f.absence_from || undefined} value={f.absence_to} onChange={set("absence_to")} className="win-input" /></label>
           <p className="self-end text-sm">Период: {days ? `${days} дни` : "—"}</p>
         </>}
-        <p className="text-xs text-muted-foreground sm:col-span-3">Вътрешен документ с подпис и печат. Не се изпраща автоматично към НЗИС или училището.</p>
+        <p className="text-xs text-muted-foreground sm:col-span-3">Данните са попълнени от досието и последния преглед — проверете ги преди издаване. Празните медицински полета не блокират записа. Документът не се изпраща към НЗИС или училището.</p>
       </fieldset>
       <fieldset className="win-fieldset grid gap-3 sm:grid-cols-3">
         <legend>Училище</legend>
-        <label className="win-label sm:col-span-3">Избери от списъка
-          <select defaultValue={knownIdx >= 0 ? knownIdx : ""} onChange={pickSchool} className="win-input">
-            <option value="" disabled>— изберете училище —</option>
-            {SCHOOL_LIST.map((s, i) => <option key={i} value={i}>{s.name} — {s.location}</option>)}
-          </select>
-        </label>
-        <label className="win-label">Училище<input required value={f.school_name} onChange={set("school_name")} className="win-input" /></label>
+        <SchoolPicker onPick={(name, location) => setF({ ...f, school_name: name, school_location: location })} />
+        <label className="win-label">Училище<input value={f.school_name} onChange={set("school_name")} className="win-input" /></label>
         <label className="win-label">Местоположение<input value={f.school_location} onChange={set("school_location")} className="win-input" /></label>
         <label className="win-label">Клас<input value={f.grade} onChange={set("grade")} className="win-input" placeholder="напр. 5 клас" /></label>
       </fieldset>
@@ -170,9 +148,6 @@ function NoteForm({ p, doctorDefault, userId, onDone }: { p: Patient; doctorDefa
         <label className="win-label">Дата<input type="date" value={f.note_date} onChange={set("note_date")} className="win-input" /></label>
         <label className="win-label">Тегло (кг)<input inputMode="decimal" value={f.weight_kg} onChange={set("weight_kg")} className="win-input" /></label>
         <label className="win-label">Ръст (см)<input inputMode="decimal" value={f.height_cm} onChange={set("height_cm")} className="win-input" /></label>
-        <label className="win-label">Физическо
-          <select value={f.pe_group} onChange={set("pe_group")} className="win-input">{PE_GROUPS.map((g) => <option key={g}>{g}</option>)}</select>
-        </label>
         <label className="win-label sm:col-span-2">Заболявания<textarea rows={3} value={f.diseases} onChange={set("diseases")} className="win-input" placeholder="Хронични / прекарани заболявания…" /></label>
         <label className="win-label sm:col-span-2">Алергии<textarea rows={3} value={f.allergies} onChange={set("allergies")} className="win-input" placeholder="Не съобщава" /></label>
         <label className="win-label sm:col-span-4">Имунизации<input value={f.vaccinations} onChange={set("vaccinations")} className="win-input" /></label>
@@ -209,4 +184,29 @@ function NoteHistory({ p, onOpen }: { p: Patient; onOpen: (d: HospitalDocument) 
       }))}>Отвори в Word</button>
     </div>)}
   </section>;
+}
+
+function SchoolPicker({ onPick }: { onPick: (name: string, location: string) => void }) {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const { data, isPending, error } = useQuery(schoolsQuery(search, page));
+  return <div className="sm:col-span-3 space-y-1">
+    <label className="win-label">Търси училище в България
+      <input className="win-input" value={search} placeholder="Име, населено място или област…" onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
+    </label>
+    <div className="max-h-40 overflow-auto border border-border bg-card" aria-label="Резултати за училища">
+      {isPending && <p className="p-2 text-xs">Зареждане на училищата…</p>}
+      {error && <p role="alert" className="p-2 text-xs text-destructive">Каталогът не се зареди. Можете да въведете училището ръчно.</p>}
+      {data?.rows.map((school) => <button key={school.mon_id} type="button" className="block w-full border-b border-border px-2 py-1 text-left text-xs hover:bg-secondary" onClick={() => onPick(school.name, `${school.town}, обл. ${school.region}`)}>
+        <strong>{school.name}</strong> · {school.town} · {school.region}
+      </button>)}
+      {data && !data.rows.length && <p className="p-2 text-xs">Няма намерени училища. Въведете училището ръчно.</p>}
+    </div>
+    <div className="flex items-center gap-2 text-xs">
+      <span role="status">Намерени институции: {data?.total ?? "—"}</span>
+      <button type="button" className="win-btn ml-auto" disabled={page === 0 || isPending} onClick={() => setPage(page - 1)}>Предишни училища</button>
+      <button type="button" className="win-btn" disabled={!data || (page + 1) * SCHOOL_PAGE_SIZE >= data.total || isPending} onClick={() => setPage(page + 1)}>Следващи училища</button>
+    </div>
+    <p className="text-xs text-muted-foreground">Каталог ListBase · април 2026 · 2483 учебни институции. Не е текуща връзка с МОН. <a href={SCHOOL_SOURCE} target="_blank" rel="noreferrer" className="underline">Източник</a></p>
+  </div>;
 }

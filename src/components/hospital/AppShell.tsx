@@ -30,7 +30,7 @@ export function AppShell({ title, toolbar, children }: { title: string; toolbar?
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [sidebar, setSidebar] = useState(true);
   const [finder, setFinder] = useState("");
-  const [compact, setCompact] = useState(false);
+  const [compact, setCompact] = useState(true);
   const currentModule = MODULES.find((m) => path === `/m/${m.key}`);
 
   async function signOut() {
@@ -50,12 +50,12 @@ export function AppShell({ title, toolbar, children }: { title: string; toolbar?
   const groupModules = (group: string) => MODULES.filter((m) => m.group === group && (matches(m.title) || matches(group)));
 
   return (
-    <div className={`hospital-shell flex h-dvh flex-col bg-[var(--word-canvas)] p-0 sm:p-2 ${compact ? "hospital-compact" : ""}`}>
+    <div className={`hospital-shell flex h-dvh flex-col bg-[var(--word-canvas)] p-0 ${compact ? "hospital-compact" : ""}`}>
       <div className="win-window flex min-h-0 flex-1 flex-col">
         <div className="win-titlebar">
-          <img src={logo} alt="" className="h-8 w-auto" />
+          <img src={logo} alt="" className="h-6 w-auto" />
           <div className="min-w-0 flex-1"><div className="truncate font-semibold">МБАЛ – Балчик</div><div className="truncate text-xs text-muted-foreground">Болнична информационна система · {title}</div></div>
-          <span className="hidden border border-border bg-secondary px-2 py-1 text-xs sm:block">Работно място на персонала</span>
+          <span className="hidden border border-border bg-secondary px-2 py-1 text-xs sm:block">Служебен режим</span>
           <button className="tool-btn" title="Цял екран" aria-label="Цял екран" onClick={fullscreen}><Maximize2 className="size-4" /></button>
         </div>
         <Menubar className="h-auto flex-wrap gap-0 rounded-none border-x-0 border-t-0 bg-card p-0.5 shadow-none">
@@ -104,15 +104,15 @@ export function AppShell({ title, toolbar, children }: { title: string; toolbar?
           <button onClick={signOut} className="tool-btn gap-1 px-2 text-xs" title="Изход"><LogOut className="size-4" /> Изход</button>
         </div>
         <div className="relative flex min-h-0 flex-1">
-          {sidebar && <aside className="absolute inset-y-0 left-0 z-20 flex w-64 shrink-0 flex-col border-r border-border bg-card shadow-lg md:static md:shadow-none" aria-label="Навигация по модули">
+          {sidebar && <aside className="absolute inset-y-0 left-0 z-20 flex w-60 shrink-0 flex-col border-r border-border bg-card shadow-lg md:static md:shadow-none" aria-label="Навигация по модули">
             <div className="flex items-center justify-between border-b border-border bg-secondary px-2 py-1 text-xs font-semibold">
               Меню на потребителя <span className="text-muted-foreground">{MODULES.length} модула</span>
             </div>
             <div className="border-b border-border p-2"><input className="win-input" aria-label="Намери модул" placeholder="Намери модул…" value={finder} onChange={(e) => setFinder(e.target.value)} /></div>
             <nav className="min-h-0 flex-1 overflow-y-auto p-1 text-sm">
+              <TreeLink to="/registry" icon={Users}>Регистратура</TreeLink>
               <TreeLink to="/modules" icon={LayoutGrid}>Модули и справки</TreeLink>
               {!finder && <div className="mb-2 border-b border-border pb-2">
-                <TreeLink to="/registry" icon={Users}>регистратура</TreeLink>
                 <TreeLink to="/patients/new" icon={FilePlus2}>нов пациент</TreeLink>
                 <TreeLink to="/school-notes" icon={GraduationCap}>ученически бележки</TreeLink>
                 <TreeLink to="/doctor" icon={Stethoscope}>лекарски кабинет</TreeLink>
@@ -134,7 +134,7 @@ export function AppShell({ title, toolbar, children }: { title: string; toolbar?
           </aside>}
           <main className="flex min-w-0 flex-1 flex-col overflow-auto bg-background">
             <div className="flex shrink-0 items-center gap-2 border-b border-border bg-secondary px-3 py-1.5 text-xs"><LayoutGrid className="size-3.5 text-primary" /><Link to="/modules" className="text-muted-foreground">Работно пространство</Link><ChevronRight className="size-3" />{currentModule && <><span className="text-muted-foreground">{currentModule.group}</span><ChevronRight className="size-3" /></>}<span className="font-semibold">{title}</span></div>
-            <div className="min-h-0 flex-1">{children}</div>
+            <div className="workspace-content min-h-0 flex-1">{children}</div>
           </main>
         </div>
         <div className="win-statusbar min-w-0">

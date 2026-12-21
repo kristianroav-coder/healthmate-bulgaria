@@ -66,14 +66,14 @@ function identity(patient: Patient): DocField[] {
 
 function anthropometry(patient: Patient): DocField[] {
   const v = patient.lastVisit;
-  const index = bmi(v.weightKg, v.heightCm);
+  const index = v.weightKg && v.heightCm ? bmi(v.weightKg, v.heightCm) : null;
   return [
-    { label: "Тегло (последно посещение)", value: `${v.weightKg.toFixed(1)} кг` },
-    { label: "Ръст (последно посещение)", value: `${v.heightCm} см` },
-    { label: "Индекс на телесна маса", value: `${index} — ${bmiLabel(index)}` },
-    { label: "Артериално налягане", value: `${v.bloodPressure} mmHg` },
-    { label: "Пулс", value: `${v.pulse} уд./мин` },
-    { label: "Температура", value: `${v.temperature.toFixed(1)} °C` },
+    { label: "Тегло (последно посещение)", value: v.weightKg ? `${v.weightKg.toFixed(1)} кг` : "—" },
+    { label: "Ръст (последно посещение)", value: v.heightCm ? `${v.heightCm} см` : "—" },
+    { label: "Индекс на телесна маса", value: index ? `${index} — ${bmiLabel(index)}` : "—" },
+    { label: "Артериално налягане", value: v.bloodPressure ? `${v.bloodPressure} mmHg` : "—" },
+    { label: "Пулс", value: v.pulse ? `${v.pulse} уд./мин` : "—" },
+    { label: "Температура", value: v.temperature ? `${v.temperature.toFixed(1)} °C` : "—" },
     { label: "Кръвна група", value: patient.bloodType },
     { label: "Алергии", value: patient.allergies },
   ];
@@ -106,7 +106,7 @@ export function buildDocument(patient: Patient, kind: DocumentKind, issuer?: str
       ...base,
       title: "МЕДИЦИНСКО УДОСТОВЕРЕНИЕ",
       subtitle: patient.isStudent
-        ? "за постъпване в учебно заведение / за физическо възпитание и спорт"
+        ? "за представяне в учебно заведение"
         : "за общо здравословно състояние",
       sections: [
         { heading: "Данни за лицето", fields: identity(patient) },
@@ -115,10 +115,7 @@ export function buildDocument(patient: Patient, kind: DocumentKind, issuer?: str
         {
           heading: "Заключение",
           body: [
-            `След извършен преглед на ${formatDateBg(v.date)} в ${v.department} се установява, че лицето ${patient.fullName}, ЕГН ${patient.egn}, е в общо добро здравословно състояние.`,
-            patient.isStudent
-              ? "Лицето е ГОДНО да посещава учебни занятия, включително часовете по физическо възпитание и спорт, без ограничения."
-              : "Няма установени противопоказания за упражняване на трудова дейност.",
+            v.finalNotes || "Няма въведено заключение от лекаря.",
             `Регистрирана диагноза при последното посещение: ${v.diagnosis} (МКБ ${v.icd}).`,
           ],
         },
@@ -168,7 +165,7 @@ export function buildDocument(patient: Patient, kind: DocumentKind, issuer?: str
           heading: "История на посещенията",
           body: patient.visits.map(
             (x) =>
-              `${formatDateBg(x.date)} — ${x.department}, ${x.doctor}: ${x.diagnosis} (МКБ ${x.icd}); тегло ${x.weightKg.toFixed(1)} кг, ръст ${x.heightCm} см, RR ${x.bloodPressure}.`,
+              `${formatDateBg(x.date)} — ${x.department}, ${x.doctor}: ${x.diagnosis} (МКБ ${x.icd}); тегло ${x.weightKg ? `${x.weightKg.toFixed(1)} кг` : "—"}, ръст ${x.heightCm ? `${x.heightCm} см` : "—"}, RR ${x.bloodPressure || "—"}.`,
           ),
         },
         {

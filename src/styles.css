@@ -306,3 +306,43 @@
 .hospital-shell details > summary::marker { content: ""; }
 .hospital-shell details:not([open]) > summary { color: var(--muted-foreground); }
 .hospital-shell :is(button, a, summary):focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* Full-window, dense desktop working environment; documents keep A4 styling. */
+.hospital-shell {
+  --radius: 0.125rem;
+  --background: oklch(0.93 0.008 245);
+  --muted: oklch(0.91 0.008 245);
+  --secondary: oklch(0.89 0.025 245);
+  --border: oklch(0.72 0.017 245);
+  --shadow-panel: none;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 13px;
+}
+.hospital-shell .win-window { border: 0; box-shadow: none; }
+.hospital-shell .win-titlebar {
+  min-height: 40px;
+  padding: 4px 8px;
+  color: var(--primary-foreground);
+  background: linear-gradient(90deg, var(--header-from), var(--header-to));
+}
+.hospital-shell .win-titlebar .text-muted-foreground { color: inherit; opacity: 0.8; }
+.hospital-shell .win-titlebar > span { color: var(--secondary-foreground); }
+.hospital-shell .win-toolbar { min-height: 34px; border-bottom: 2px groove var(--border); }
+.hospital-shell .panel { border-radius: 0; box-shadow: none; }
+.hospital-shell .win-input { padding: 4px 6px; font-size: 13px; border-radius: 0; }
+.hospital-shell .win-btn { padding: 3px 9px; font-size: 12px; border-radius: 2px; box-shadow: inset 0 1px 0 var(--card); }
+.hospital-shell .win-btn-primary { padding: 5px 10px; font-size: 12px; border: 1px solid var(--primary); border-radius: 2px; }
+.hospital-shell .win-fieldset { padding: 8px; border-radius: 0; }
+.hospital-shell .win-fieldset > legend { letter-spacing: 0; text-transform: none; }
+.hospital-shell .tree-item { min-height: 24px; }
+.hospital-shell .tree-item-active { outline: 1px solid var(--primary); outline-offset: -1px; }
+.hospital-shell .win-statusbar { min-height: 26px; padding: 3px 8px; border-top: 2px groove var(--border); }
+.hospital-shell .grid-table th { background: linear-gradient(var(--card), var(--muted)); }
+.hospital-shell .grid-table :is(th, td) { height: 24px; }
+.hospital-shell .patient-dossier h2 { margin-top: 2px; }
+.hospital-shell .patient-dossier .mt-1\.5 { margin-top: 3px; }
+.hospital-shell .patient-dossier .mt-5 { margin-top: 8px; }
+.hospital-shell .doctor-workspace { padding: 8px; }
+.hospital-shell .doctor-workspace > header h1 { font-size: 18px; }
+.hospital-shell .doctor-workspace .panel { padding: 10px; }
+.hospital-shell button:disabled { cursor: default; opacity: 0.55; }

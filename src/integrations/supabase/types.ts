@@ -389,15 +389,15 @@ export type Database = {
           diagnosis: string
           doctor: string
           final_notes: string
-          height_cm: number
+          height_cm: number | null
           icd: string
           id: string
           notes: string
           patient_id: string
-          pulse: number
-          temperature: number
+          pulse: number | null
+          temperature: number | null
           visit_date: string
-          weight_kg: number
+          weight_kg: number | null
         }
         ComputedFields: never
         Insert: {
@@ -409,15 +409,15 @@ export type Database = {
           diagnosis?: string
           doctor?: string
           final_notes?: string
-          height_cm: number
+          height_cm?: number | null
           icd?: string
           id?: string
           notes?: string
           patient_id: string
-          pulse?: number
-          temperature?: number
+          pulse?: number | null
+          temperature?: number | null
           visit_date?: string
-          weight_kg: number
+          weight_kg?: number | null
         }
         Update: {
           blood_pressure?: string
@@ -428,15 +428,15 @@ export type Database = {
           diagnosis?: string
           doctor?: string
           final_notes?: string
-          height_cm?: number
+          height_cm?: number | null
           icd?: string
           id?: string
           notes?: string
           patient_id?: string
-          pulse?: number
-          temperature?: number
+          pulse?: number | null
+          temperature?: number | null
           visit_date?: string
-          weight_kg?: number
+          weight_kg?: number | null
         }
         Relationships: [
           {

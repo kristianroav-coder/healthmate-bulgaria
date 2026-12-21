@@ -1,34 +1,6 @@
 import { bmi, bmiLabel, formatDateBg, type Patient } from "./patients";
 import type { HospitalDocument } from "./documents";
 
-export const SCHOOL_LIST: { name: string; location: string }[] = [
-  { name: "СУ „Христо Ботев“", location: "гр. Балчик, ул. „Христо Ботев“ 1" },
-  { name: "ОУ „Антим I“", location: "гр. Балчик, ул. „Черно море“ 22" },
-  { name: "ОУ „Христо Смирненски“", location: "гр. Балчик, ул. „Приморска“ 15" },
-  { name: "ПГ „Алеко Константинов“", location: "гр. Балчик, ул. „Хемус“ 2" },
-  { name: "ДГ „Мир“", location: "гр. Балчик" },
-  { name: "ДГ „Дъга“", location: "гр. Балчик" },
-  { name: "ОУ „Христо Ботев“", location: "с. Оброчище, общ. Балчик" },
-  { name: "ОУ „Васил Левски“", location: "с. Соколово, общ. Балчик" },
-  { name: "ОУ „Св. Св. Кирил и Методий“", location: "с. Кранево, общ. Балчик" },
-  { name: "ОУ „Н. Й. Вапцаров“", location: "с. Сенокос, общ. Балчик" },
-  { name: "СУ „Иван Вазов“", location: "гр. Каварна" },
-  { name: "СУ „Никола Вапцаров“", location: "гр. Каварна" },
-  { name: "ЕГ „Гео Милев“", location: "гр. Добрич" },
-  { name: "ПМГ „Иван Вазов“", location: "гр. Добрич" },
-  { name: "СУ „Любен Каравелов“", location: "гр. Добрич" },
-  { name: "СУ „Димитър Талев“", location: "гр. Добрич" },
-  { name: "МГ „Д-р Петър Берон“", location: "гр. Варна" },
-  { name: "ПГЕЕ „Константин Фотинов“", location: "гр. Варна" },
-];
-
-export const PE_GROUPS = [
-  "Основна група – без ограничения",
-  "Подготвителна група – с ограничения",
-  "Специална група",
-  "Освободен от физическо възпитание",
-];
-
 export const isSchoolPupil = (age: number) => age >= 0 && age < 18;
 
 export type SchoolNoteType = "preventive" | "absence";
@@ -51,8 +23,25 @@ export type SchoolNote = {
   note_type?: SchoolNoteType; absence_from?: string | null; absence_to?: string | null;
   note_date: string; school_name: string; school_location: string; grade: string;
   weight_kg: number | null; height_cm: number | null; diseases: string; allergies: string;
-  vaccinations: string; pe_group: string; conclusion: string; doctor: string; number: string;
+  vaccinations: string; pe_group?: string; conclusion: string; doctor: string; number: string;
 };
+
+export function withoutPhysicalEducation(text: string): string {
+  return text.replace(/,?\s*включително(?: и)? по физическо възпитание(?: и спорт)?/gi, "").trim();
+}
+
+export function schoolNoteDefaults(p: Patient, doctor: string, today: string) {
+  const visit = p.visits[0];
+  return {
+    note_type: "preventive" as SchoolNoteType,
+    absence_from: today, absence_to: today, note_date: today,
+    school_name: p.schoolName ?? "", school_location: p.schoolLocation ?? "", grade: p.grade ?? "",
+    weight_kg: visit?.weightKg ? String(visit.weightKg) : "",
+    height_cm: visit?.heightCm ? String(visit.heightCm) : "",
+    diseases: visit?.diagnosis ?? "", allergies: p.allergies ?? "", vaccinations: "",
+    conclusion: withoutPhysicalEducation(visit?.finalNotes ?? ""), doctor,
+  };
+}
 
 export function buildSchoolNote(p: Patient, n: SchoolNote): HospitalDocument {
   const idx = n.weight_kg && n.height_cm ? bmi(n.weight_kg, n.height_cm) : null;
@@ -90,13 +79,12 @@ export function buildSchoolNote(p: Patient, n: SchoolNote): HospitalDocument {
           { label: "Тегло", value: n.weight_kg ? `${n.weight_kg} кг` : "—" },
           { label: "Ръст", value: n.height_cm ? `${n.height_cm} см` : "—" },
           { label: "Индекс на телесна маса", value: idx ? `${idx} — ${bmiLabel(idx)}` : "—" },
-          { label: "Заболявания", value: n.diseases || "Не са установени" },
-          { label: "Алергии", value: n.allergies || "Не съобщава" },
+          { label: "Заболявания", value: n.diseases || "—" },
+          { label: "Алергии", value: n.allergies || "—" },
           { label: "Имунизации", value: n.vaccinations || "—" },
-          { label: "Физическо възпитание", value: n.pe_group || "—" },
         ],
       },
-      { heading: "Заключение", body: [n.conclusion || "Ученикът е клинично здрав и може да посещава учебни занятия."] },
+      { heading: "Заключение", body: [withoutPhysicalEducation(n.conclusion) || "Няма въведено заключение."] },
     ],
   };
 }
@@ -140,11 +128,10 @@ function buildAbsenceNote(p: Patient, n: SchoolNote): HospitalDocument {
           { label: "Заболяване / причина", value: n.diseases || "—" },
           { label: "Тегло", value: n.weight_kg ? `${n.weight_kg} кг` : "—" },
           { label: "Ръст", value: n.height_cm ? `${n.height_cm} см` : "—" },
-          { label: "Алергии", value: n.allergies || "Не съобщава" },
-          { label: "Физическо възпитание след завръщане", value: n.pe_group || "—" },
+          { label: "Алергии", value: n.allergies || "—" },
         ],
       },
-      { heading: "Заключение и препоръки", body: [n.conclusion || `Ученикът не е могъл да посещава учебни занятия за периода ${period} по здравословни причини.`] },
+      { heading: "Заключение и препоръки", body: [withoutPhysicalEducation(n.conclusion) || "Няма въведено заключение."] },
     ],
   };
 }
