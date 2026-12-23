@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { ClipboardPlus, GraduationCap, Search, X } from "lucide-react";
 import { AppShell } from "@/components/hospital/AppShell";
+import { PatientEditor } from "@/components/hospital/PatientEditor";
 import { PatientDetail } from "@/components/hospital/PatientDetail";
 import { WordViewer } from "@/components/hospital/WordViewer";
 import { patientsQuery, meQuery } from "@/lib/db";
@@ -30,6 +31,7 @@ function Registry() {
   const { data: me } = useSuspenseQuery(meQuery);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(patients[0]?.id ?? "");
+  const [editingPatient, setEditingPatient] = useState(false);
   const [docKind, setDocKind] = useState<DocumentKind | null>(null);
 
   const results = useMemo(() => searchPatients(query, patients), [query, patients]);
@@ -48,6 +50,7 @@ function Registry() {
           <Link to="/school-notes" className="tool-btn gap-1 px-2 text-xs">
             <GraduationCap className="size-4 text-primary" /> Ученически бележки
           </Link>
+          {selected && <button className="tool-btn gap-1 px-2 text-xs" onClick={() => setEditingPatient(true)}>Редактирай пациент</button>}
           {selected && (
             <Link to="/patients/$id/visit" params={{ id: selected.dbId! }} className="tool-btn gap-1 px-2 text-xs">
               <ClipboardPlus className="size-4 text-success" /> Нов преглед
@@ -115,6 +118,7 @@ function Registry() {
           {selected && <PatientDetail patient={selected} onOpenDocument={setDocKind} />}
         </div>
       </div>
+      {editingPatient && selected && <PatientEditor key={selected.id} patient={selected} onClose={() => setEditingPatient(false)} />}
       {doc && docKind && <WordViewer doc={doc} kind={docKind} onKindChange={setDocKind} onClose={() => setDocKind(null)} />}
     </AppShell>
   );

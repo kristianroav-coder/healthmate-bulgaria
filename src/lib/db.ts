@@ -1,6 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { calcAge, type Patient, type Sex, type Visit } from "./patients";
+import { type Patient, type Sex, type Visit } from "./patients";
+
+import { patientAge } from "./patient-edit";
 
 type VisitRow = {
   visit_date: string; department: string; doctor: string; diagnosis: string; icd: string;
@@ -35,7 +37,7 @@ export async function fetchPatients(): Promise<Patient[]> {
     return {
       id: p.code, dbId: p.id, egn: p.egn, firstName: p.first_name, middleName: p.middle_name,
       lastName: p.last_name, fullName: [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(" "),
-      sex: p.sex as Sex, birthDate: p.birth_date, age: calcAge(p.birth_date), phone: p.phone, email: p.email,
+      sex: p.sex as Sex, birthDate: p.birth_date, age: patientAge(p.birth_date, p.age_override, p.age_recorded_on), phone: p.phone, email: p.email,
       address: p.address, city: p.city, bloodType: p.blood_type, allergies: p.allergies, insurer: p.insurer,
       insured: p.insured, isStudent: p.is_student, schoolName: p.school_name ?? undefined,
       schoolLocation: p.school_location ?? undefined, grade: p.grade ?? undefined, gp: p.gp,

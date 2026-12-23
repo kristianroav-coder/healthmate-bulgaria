@@ -7,6 +7,7 @@ import { z } from "zod";
 import { AppShell } from "@/components/hospital/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { patientEditSchema } from "@/lib/patient-edit";
 import { parseEgn } from "@/lib/db";
 import { calcAge, formatDateBg, isValidEgn } from "@/lib/patients";
 
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/patients/new")({
 });
 
 const schema = z.object({
+  age_override: patientEditSchema.shape.age_override,
   first_name: z.string().trim().min(2, "Въведете име").max(300),
   middle_name: z.string().trim().max(300),
   last_name: z.string().trim().min(2, "Въведете фамилия").max(300),
@@ -47,7 +49,7 @@ function NewPatient() {
   const [insured, setInsured] = useState(true);
   const [student, setStudent] = useState(false);
   const [f, setF] = useState({
-    first_name: "", middle_name: "", last_name: "", egn: "", phone: "+359 ", city: "Балчик", address: "",
+    age_override: "", first_name: "", middle_name: "", last_name: "", egn: "", phone: "+359 ", city: "Балчик", address: "",
     blood_type: "—", allergies: "Не съобщава", gp: "", school_name: "", school_location: "", grade: "",
   });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
@@ -60,7 +62,7 @@ function NewPatient() {
     setBusy(true);
     const d = parsed.data;
     const { data, error } = await supabase.from("patients").insert({
-      ...d, birth_date: info.birthDate, sex: info.sex, insured, is_student: student,
+      ...d, age_recorded_on: d.age_override === null ? null : new Date().toISOString().slice(0, 10), birth_date: info.birthDate, sex: info.sex, insured, is_student: student,
       school_name: student ? d.school_name : null, school_location: student ? d.school_location : null,
       grade: student ? d.grade : null,
     }).select("id").single();
@@ -81,7 +83,8 @@ function NewPatient() {
           <label className="win-label">Презиме<input value={f.middle_name} onChange={set("middle_name")} className="win-input" /></label>
           <label className="win-label">Фамилия<input value={f.last_name} onChange={set("last_name")} className="win-input" required /></label>
           <label className="win-label">ЕГН<input value={f.egn} maxLength={10} inputMode="numeric" onChange={set("egn")} className="win-input tabular-nums" required /></label>
-          <div className="win-label sm:col-span-2">От ЕГН
+          <label className="win-label">Възраст (години)<input type="number" min="0" max="130" step="1" value={f.age_override} onChange={set("age_override")} className="win-input" placeholder="Автоматично от ЕГН" /></label>
+          <div className="win-label">От ЕГН
             <div className="win-input bg-secondary">
               {info && isValidEgn(f.egn) ? `Роден(а) ${formatDateBg(info.birthDate)} · ${calcAge(info.birthDate)} г. · ${info.sex}` : f.egn.length === 10 ? "Невалидно ЕГН" : "—"}
             </div>

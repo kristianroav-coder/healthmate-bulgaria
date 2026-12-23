@@ -1,3 +1,4 @@
+import { canIssueSchoolNote } from "@/lib/patient-edit";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -11,7 +12,7 @@ import { meQuery, patientsQuery } from "@/lib/db";
 import type { HospitalDocument } from "@/lib/documents";
 import type { Patient } from "@/lib/patients";
 import { schoolsQuery, SCHOOL_PAGE_SIZE, SCHOOL_SOURCE } from "@/lib/schools";
-import { absenceDays, isSchoolPupil, buildSchoolNote, schoolNoteDefaults, SCHOOL_NOTE_TYPES, type SchoolNoteType } from "@/lib/school-notes";
+import { absenceDays, buildSchoolNote, schoolNoteDefaults, SCHOOL_NOTE_TYPES, type SchoolNoteType } from "@/lib/school-notes";
 
 export const Route = createFileRoute("/_authenticated/school-notes")({
   head: () => ({
@@ -40,7 +41,7 @@ function SchoolNotes() {
   const pupils = useMemo(() => {
     const s = q.trim().toLowerCase();
     return patients
-      .filter((p) => isSchoolPupil(p.age))
+      .filter((p) => canIssueSchoolNote(p.age, p.isStudent))
       .filter((p) => !s || p.egn.includes(s) || p.fullName.toLowerCase().includes(s));
   }, [patients, q]);
 
@@ -90,7 +91,7 @@ function NoteForm({ p, doctorDefault, userId, onDone }: { p: Patient; doctorDefa
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!userId || !p.dbId) { toast.error("Изчакайте профилът да се зареди."); return; }
-    if (!isSchoolPupil(p.age)) { toast.error("Изберете ученик под 18 години."); return; }
+    if (!canIssueSchoolNote(p.age, p.isStudent)) { toast.error("Изберете ученик под 18 години."); return; }
     if (!f.doctor.trim()) { toast.error("Въведете лекар"); return; }
     if (f.note_type === "absence" && !days) { toast.error("Въведете валиден период на отсъствие."); return; }
     const weight = num(f.weight_kg), height = num(f.height_cm);

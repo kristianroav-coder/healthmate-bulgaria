@@ -66,7 +66,7 @@ const LAB_ST = ["Заявено", "В процес", "Готово", "Отказ
 
 export const GROUPS = [
   "Регистратура", "Пациенти", "Клиники и отделения", "Параклиника и лаборатории", "Аптека и склад",
-  "НЗОК / НЗИС / НОИ", "Финанси и каса", "Операции и процедури", "Медицинска техника", "Управление на персонала",
+  "НЗОК / НЗИС / НОИ", "Финанси и каса", "Операции и процедури", "Медицинска техника", "Управление на персонала", "Болнично обслужване",
 ];
 
 export const MODULES: ModuleDef[] = [
@@ -87,6 +87,12 @@ export const MODULES: ModuleDef[] = [
     statuses: ["Активен", "В отпуск", "Неактивен"],
     fields: [{ name: "name", label: "Име на лекар", required: true }, { name: "specialty", label: "Специалност", type: "select", options: SPECIALTIES, required: true },
       { name: "room", label: "Кабинет" }, { name: "phone", label: "Вътрешен телефон" }, { name: "schedule", label: "Приемно време" }] },
+  { key: "patient-transport", group: "Болнично обслужване", title: "Транспорт на пациенти", description: "Заявки и проследяване на вътрешен и външен транспорт.", titleField: "destination", statuses: ["Заявен", "В движение", "Приключен", "Отменен"],
+    fields: [PR, { name: "destination", label: "Дестинация", required: true }, { name: "origin", label: "Отправна точка" }, { name: "date", label: "Дата", type: "date" }, { name: "time", label: "Час", type: "time" }, { name: "vehicle", label: "Автомобил" }, { name: "team", label: "Транспортен екип" }, { name: "notes", label: "Указания", type: "textarea" }] },
+  { key: "patient-nutrition", group: "Болнично обслужване", title: "Диети и хранене", description: "Хранителни режими и дневни заявки по пациенти и отделения.", titleField: "diet", statuses: ["Назначена", "Заявена", "Доставена", "Отменена"],
+    fields: [P, { name: "diet", label: "Хранителен режим", required: true }, { name: "ward", label: "Отделение", type: "select", options: WARDS }, { name: "date", label: "Дата", type: "date" }, { name: "meal", label: "Хранене", type: "select", options: ["Закуска", "Обяд", "Вечеря", "Целодневно"] }, { name: "portions", label: "Брой порции", type: "number" }, { name: "allergens", label: "Алергии и ограничения", type: "textarea" }, { name: "notes", label: "Указания", type: "textarea" }] },
+  { key: "sterilization", group: "Болнично обслужване", title: "Стерилизация", description: "Регистър на партиди инструменти, стерилизационни цикли и контрол.", titleField: "batch", statuses: ["Приета", "В цикъл", "Освободена", "Задържана"],
+    fields: [{ name: "batch", label: "Партида", required: true }, { name: "instruments", label: "Инструменти / комплекти", type: "textarea" }, { name: "ward", label: "Отделение", type: "select", options: WARDS }, { name: "date", label: "Дата", type: "date" }, { name: "cycle", label: "Цикъл / апарат" }, { name: "operator", label: "Оператор" }, { name: "control", label: "Резултат от контрол", type: "textarea" }] },
   { key: "operations", group: "Операции и процедури", title: "Операционен дневник", description: "Планиране на операции и записване на извършената интервенция.", titleField: "operation",
     statuses: ["Планирана", "В ход", "Извършена", "Отменена"],
     fields: [P, { name: "operation", label: "Операция", required: true }, { name: "date", label: "Дата", type: "date" },

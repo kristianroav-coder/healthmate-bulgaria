@@ -162,6 +162,8 @@ export type Database = {
       patients: {
         Row: {
           address: string
+          age_override: number | null
+          age_recorded_on: string | null
           allergies: string
           birth_date: string
           blood_type: string
@@ -187,6 +189,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string
+          age_override?: number | null
+          age_recorded_on?: string | null
           allergies?: string
           birth_date: string
           blood_type?: string
@@ -211,6 +215,8 @@ export type Database = {
         }
         Update: {
           address?: string
+          age_override?: number | null
+          age_recorded_on?: string | null
           allergies?: string
           birth_date?: string
           blood_type?: string

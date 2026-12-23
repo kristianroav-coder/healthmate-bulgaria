@@ -52,3 +52,7 @@ describe("регистратура и направления", () => {
     assert.equal(buildDocument(patient, "ambulatory").signedBy, patient.lastVisit.doctor);
   });
 });
+
+ it("новите обслужващи модули имат работни полета и статуси", () => {
+ for (const key of ["patient-transport", "patient-nutrition", "sterilization"]) { const def = getModule(key); assert.ok(def); assert.ok(def.fields.length >= 6); assert.equal(def.statuses.length, 4); }
+ });
